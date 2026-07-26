@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Your blog post</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <p><a href="{{ url_for('index') }}">&larr; Convert another video</a></p>
+    <p>Source: <a href="{{ youtube_url }}">{{ youtube_url }}</a></p>
+    <pre class="blog-post">{{ blog_post }}</pre>
+  </main>
+</body>
+</html>
