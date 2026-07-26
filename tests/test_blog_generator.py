@@ -46,3 +46,18 @@ def test_generate_blog_post_returns_model_text(monkeypatch):
 
     assert result == "# My Blog Post\n\nBody text."
     assert "transcript text" in fake_client.messages.last_kwargs["messages"][0]["content"]
+
+
+def test_generate_blog_post_prefers_request_api_key(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "server-side-key")
+    seen_keys = []
+    fake_client = _FakeClient("post body")
+    monkeypatch.setattr(
+        blog_generator.anthropic,
+        "Anthropic",
+        lambda **kwargs: seen_keys.append(kwargs["api_key"]) or fake_client,
+    )
+
+    blog_generator.generate_blog_post("transcript text", api_key="user-supplied-key")
+
+    assert seen_keys == ["user-supplied-key"]

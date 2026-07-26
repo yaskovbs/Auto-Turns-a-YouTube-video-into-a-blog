@@ -4,10 +4,12 @@ A small Flask app: paste a YouTube URL, get back a Markdown blog post draft gene
 
 ## How it works
 
-1. You submit a YouTube URL.
+1. You submit a YouTube URL and your own Anthropic API key.
 2. The app extracts the video ID and fetches its transcript via [`youtube-transcript-api`](https://pypi.org/project/youtube-transcript-api/) (no API key needed for this step).
-3. The transcript is sent to the Anthropic API (Claude), which rewrites it into a structured Markdown blog post.
+3. The transcript is sent to the Anthropic API (Claude) using the key you provided, which rewrites it into a structured Markdown blog post.
 4. The generated post is rendered back to you.
+
+Each visitor brings their own Anthropic API key through the form; it's used only for that request, never stored, logged, or persisted server-side.
 
 ## Setup
 
@@ -15,17 +17,16 @@ A small Flask app: paste a YouTube URL, get back a Markdown blog post draft gene
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env  # then fill in ANTHROPIC_API_KEY
+cp .env.example .env  # optional, see Configuration below
 ```
 
 ## Run
 
 ```bash
-source .env  # or use python-dotenv / export the vars another way
 python app.py
 ```
 
-Then open http://127.0.0.1:5000.
+Then open http://127.0.0.1:5000 and paste in a YouTube URL plus your Anthropic API key.
 
 ## Test
 
@@ -37,6 +38,6 @@ pytest
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Required. Anthropic API key used to generate blog posts. | *(none)* |
+| `ANTHROPIC_API_KEY` | Optional fallback Anthropic API key, used only if a visitor submits the form without one. | *(none)* |
 | `ANTHROPIC_MODEL` | Claude model used for generation. | `claude-sonnet-4-5-20250929` |
 | `FLASK_SECRET_KEY` | Flask session secret. | `dev` |

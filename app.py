@@ -23,10 +23,11 @@ def index():
 @app.post("/generate")
 def generate():
     url = request.form.get("youtube_url", "")
+    api_key = request.form.get("api_key", "")
     try:
         video_id = get_video_id(url)
         transcript = fetch_transcript(video_id)
-        blog_post = generate_blog_post(transcript)
+        blog_post = generate_blog_post(transcript, api_key=api_key)
     except (InvalidYouTubeURL, TranscriptUnavailable, RuntimeError) as exc:
         return render_template("index.html", error=str(exc), youtube_url=url)
 

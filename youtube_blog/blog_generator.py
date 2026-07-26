@@ -14,14 +14,19 @@ _SYSTEM_PROMPT = (
 )
 
 
-def generate_blog_post(transcript: str, video_title: str | None = None) -> str:
-    """Call the Anthropic API to convert a transcript into a Markdown blog post."""
-    if not config.ANTHROPIC_API_KEY:
-        raise RuntimeError(
-            "ANTHROPIC_API_KEY is not set. Add it to your environment or .env file."
-        )
+def generate_blog_post(
+    transcript: str, video_title: str | None = None, api_key: str | None = None
+) -> str:
+    """Call the Anthropic API to convert a transcript into a Markdown blog post.
 
-    client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+    `api_key` (e.g. supplied by the user through the web form) takes priority
+    over the server-side ANTHROPIC_API_KEY, if any.
+    """
+    key = api_key or config.ANTHROPIC_API_KEY
+    if not key:
+        raise RuntimeError("An Anthropic API key is required to generate a blog post.")
+
+    client = anthropic.Anthropic(api_key=key)
 
     user_prompt = "Convert this video transcript into a blog post.\n\n"
     if video_title:

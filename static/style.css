@@ -8,18 +8,32 @@ body {
 
 form {
   display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-input[type="text"] {
-  flex: 1;
-  min-width: 16rem;
+label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
   padding: 0.5rem;
+  box-sizing: border-box;
 }
 
 button {
+  margin-top: 1rem;
   padding: 0.5rem 1rem;
+  align-self: start;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0;
 }
 
 .error {
