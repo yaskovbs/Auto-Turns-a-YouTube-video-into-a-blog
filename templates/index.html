@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>YouTube to Blog</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Turn a YouTube video into a blog post</h1>
+    <form action="{{ url_for('generate') }}" method="post">
+      <label for="youtube_url">YouTube URL</label>
+      <input
+        id="youtube_url"
+        name="youtube_url"
+        type="text"
+        placeholder="https://www.youtube.com/watch?v=..."
+        value="{{ youtube_url or '' }}"
+        required
+      >
+      <label for="api_key">Anthropic API Key</label>
+      <input
+        id="api_key"
+        name="api_key"
+        type="password"
+        placeholder="sk-ant-..."
+        autocomplete="off"
+        required
+      >
+      <p class="hint">Your key is used only for this request and is never stored or logged.</p>
+
+      <button type="submit">Generate blog post</button>
+    </form>
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+  </main>
+</body>
+</html>
