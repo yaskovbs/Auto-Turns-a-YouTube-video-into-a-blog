@@ -1,6 +1,13 @@
 # Auto-Turns-a-YouTube-video-into-a-blog
 
-A small Flask app: paste a YouTube URL, get back a Markdown blog post draft generated from the video's transcript.
+Paste a YouTube URL, get back a Markdown blog post draft generated from the video's transcript.
+
+This repo has two implementations of the same idea:
+
+- **`/` (root)** — a Python/Flask app. Each visitor brings their own Anthropic API key. Run it anywhere that runs Python.
+- **`worker/`** — a Cloudflare Worker (TypeScript/Hono). No visitor API key; AI calls are billed to this deployment's own SkillBoss account. See [`worker/README.md`](worker/README.md) for that one.
+
+The rest of this file covers the Flask app.
 
 ## How it works
 
