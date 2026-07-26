@@ -1,0 +1,12 @@
+name = "youtube-to-blog"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[vars]
+# Which SkillBoss chat model rewrites the transcript into a blog post.
+CHAT_MODEL = "bedrock/claude-4-5-sonnet"
+
+# SKILLBOSS_API_KEY is a secret, not a var: set it with
+#   wrangler secret put SKILLBOSS_API_KEY
+# or, when deploying via the SkillBoss CLI, put it in worker/.env
+# (see .env.example) which the publish script uploads without committing it.
