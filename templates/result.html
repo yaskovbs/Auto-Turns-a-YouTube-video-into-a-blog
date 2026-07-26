@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your blog post</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main>
-    <p><a href="{{ url_for('index') }}">&larr; Convert another video</a></p>
-    <p>Source: <a href="{{ youtube_url }}">{{ youtube_url }}</a></p>
-    <pre class="blog-post">{{ blog_post }}</pre>
-  </main>
+  <div class="wrap">
+    <a class="back-link" href="{{ url_for('index') }}">&larr; Convert another video</a>
+    <p class="source">Source: <a href="{{ youtube_url }}">{{ youtube_url }}</a></p>
+    <div class="card">
+      <pre class="blog-post">{{ blog_post }}</pre>
+    </div>
+  </div>
 </body>
 </html>
