@@ -131,7 +131,7 @@ export function renderIndex(options: { error?: string; youtubeUrl?: string } = {
     <header class="app-header">
       <div class="logo">🎬📝</div>
       <h1>Turn a YouTube video into a blog post</h1>
-      <p>Paste a link and your Anthropic API key to get a draft in seconds.</p>
+      <p>Paste a link and your Anthropic API key — get a polished draft in seconds.</p>
     </header>
     <div class="card">
       <form action="/generate" method="post">
