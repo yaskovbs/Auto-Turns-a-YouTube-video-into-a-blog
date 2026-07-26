@@ -4,8 +4,10 @@ Paste a YouTube URL, get back a Markdown blog post draft generated from the vide
 
 This repo has two implementations of the same idea:
 
-- **`/` (root)** — a Python/Flask app. Each visitor brings their own Anthropic API key. Run it anywhere that runs Python.
-- **`worker/`** — a Cloudflare Worker (TypeScript/Hono). No visitor API key; AI calls are billed to this deployment's own SkillBoss account. See [`worker/README.md`](worker/README.md) for that one.
+- **`/` (root)** — a Python/Flask app. Run it anywhere that runs Python.
+- **`worker/`** — a Cloudflare Worker (TypeScript/Hono), for deploying to Cloudflare. See [`worker/README.md`](worker/README.md) for that one.
+
+Both call the Anthropic API directly, and both use the same bring-your-own-key model: each visitor submits their own Anthropic API key through the form; it's used only for that request and never stored, logged, or persisted server-side.
 
 The rest of this file covers the Flask app.
 

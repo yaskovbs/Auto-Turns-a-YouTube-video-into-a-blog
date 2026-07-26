@@ -1,5 +1,4 @@
-// Turn a video transcript into a blog post via the SkillBoss chat gateway
-// (https://api.heybossai.com/v1/run), billed to this Worker's SkillBoss account.
+// Turn a video transcript into a blog post via the Anthropic API directly.
 
 const SYSTEM_PROMPT = `You are a skilled editor who rewrites raw video transcripts into
 well-structured blog posts. Produce Markdown with a title (H1),
@@ -9,46 +8,59 @@ repetition, but keep the original meaning and every concrete fact,
 number, and example from the transcript.`;
 
 export interface BlogGeneratorEnv {
-  SKILLBOSS_API_KEY: string;
-  CHAT_MODEL?: string;
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL?: string;
 }
 
-export async function generateBlogPost(transcript: string, env: BlogGeneratorEnv): Promise<string> {
-  if (!env.SKILLBOSS_API_KEY) {
-    throw new Error("SKILLBOSS_API_KEY is not configured for this Worker.");
+interface AnthropicContentBlock {
+  type: string;
+  text?: string;
+}
+
+/**
+ * `apiKey` (submitted by the visitor through the form) takes priority over
+ * the Worker's own ANTHROPIC_API_KEY secret, if any.
+ */
+export async function generateBlogPost(transcript: string, env: BlogGeneratorEnv, apiKey?: string): Promise<string> {
+  const key = apiKey || env.ANTHROPIC_API_KEY;
+  if (!key) {
+    throw new Error("An Anthropic API key is required to generate a blog post.");
   }
 
-  const model = env.CHAT_MODEL || "bedrock/claude-4-5-sonnet";
-  const response = await fetch("https://api.heybossai.com/v1/run", {
+  const model = env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929";
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.SKILLBOSS_API_KEY}`,
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
       model,
-      inputs: {
-        system: SYSTEM_PROMPT,
-        messages: [
-          {
-            role: "user",
-            content: `Convert this video transcript into a blog post.\n\nTranscript:\n${transcript}`,
-          },
-        ],
-      },
+      max_tokens: 4096,
+      system: SYSTEM_PROMPT,
+      messages: [
+        {
+          role: "user",
+          content: `Convert this video transcript into a blog post.\n\nTranscript:\n${transcript}`,
+        },
+      ],
     }),
   });
 
   const data: any = await response.json();
 
   if (!response.ok) {
-    throw new Error(data?.error?.message || data?.message || `SkillBoss request failed (${response.status}).`);
+    throw new Error(data?.error?.message || `Anthropic request failed (${response.status}).`);
   }
 
-  const text: string | undefined = data.choices?.[0]?.message?.content ?? data.content?.[0]?.text ?? data.message?.content;
+  const text = (data.content as AnthropicContentBlock[] | undefined)
+    ?.filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("");
 
   if (!text) {
-    throw new Error("SkillBoss returned an unexpected response shape.");
+    throw new Error("Anthropic returned an unexpected response shape.");
   }
   return text;
 }
